@@ -1,286 +1,432 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Fuzzy DEMATEL Expert Evaluation</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Fuzzy DEMATEL Expert Survey – Ambient Energy Harvesting</title>
   <style>
-    body { font-family: Arial, sans-serif; margin: 18px; background: #f7f9fc; color: #1f2937; }
-    .container { max-width: 1440px; margin: auto; background: #fff; padding: 24px; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); }
-    h2 { margin-top: 0; color: #111827; }
-    .meta-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; margin-bottom: 18px; }
-    .meta-grid label { display: block; font-size: 13px; font-weight: bold; margin-bottom: 4px; color: #1e293b; }
-    .meta-grid input, .meta-grid select.demo-select {
-      width: 100%; padding: 8px 10px; border: 1px solid #cbd5e1; border-radius: 4px;
-      box-sizing: border-box; font-size: 13.5px; background: #fff; color: #1f2937;
+    :root {
+      --primary: #1e3a8a;
+      --primary-hover: #1d4ed8;
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --border: #cbd5e1;
+      --text: #0f172a;
+      --muted: #475569;
     }
-    .scale-bar { display: flex; flex-wrap: wrap; gap: 10px; background: #eef2ff; padding: 12px; border-radius: 6px; margin-bottom: 16px; font-size: 13px; align-items: center; }
-    .scale-pill { background: #fff; padding: 4px 10px; border-radius: 4px; border: 1px solid #c7d2fe; }
-    .defs-box { font-size: 12.5px; background: #f8fafc; border: 1px solid #e2e8f0; padding: 10px 14px; border-radius: 6px; margin-bottom: 16px; columns: 2; }
-    .defs-box div { margin-bottom: 4px; break-inside: avoid; }
-    .status-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; font-weight: bold; font-size: 14px; }
-    .table-wrap { overflow: auto; max-height: 70vh; border: 1px solid #cbd5e1; }
-    table { border-collapse: collapse; width: 100%; font-size: 12.5px; }
-    th, td { border: 1px solid #cbd5e1; text-align: center; padding: 6px 5px; }
+    * { box-sizing: border-box; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      margin: 0;
+      padding: 24px 16px;
+      line-height: 1.5;
+    }
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 24px;
+      margin-bottom: 20px;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+    }
+    h1 {
+      margin: 0 0 8px;
+      font-size: 1.55rem;
+      color: var(--primary);
+    }
+    h2 {
+      margin: 0 0 14px;
+      font-size: 1.15rem;
+      color: var(--primary);
+    }
+    p.subtitle {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 16px;
+    }
+    .form-group {
+      display: flex;
+      flex-direction: column;
+    }
+    label {
+      font-weight: 600;
+      font-size: 0.9rem;
+      margin-bottom: 6px;
+    }
+    select, input[type="text"] {
+      padding: 9px 11px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 0.92rem;
+      background: #fff;
+      color: var(--text);
+    }
+    select:focus, input[type="text"]:focus {
+      outline: 2px solid #93c5fd;
+      border-color: var(--primary);
+    }
+    .scale-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 10px;
+      font-size: 0.88rem;
+    }
+    .scale-badge {
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      padding: 4px 10px;
+      border-radius: 6px;
+    }
+    .matrix-wrapper {
+      overflow-x: auto;
+      max-height: 72vh;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+    }
+    table {
+      border-collapse: collapse;
+      width: 100%;
+      font-size: 0.84rem;
+    }
+    th, td {
+      border: 1px solid var(--border);
+      padding: 6px;
+      text-align: center;
+      min-width: 72px;
+    }
     thead th {
-      position: sticky; top: 0; background: #1e293b; color: #fff; z-index: 2;
-      min-width: 102px; max-width: 118px; white-space: normal; line-height: 1.25; vertical-align: middle;
+      position: sticky;
+      top: 0;
+      background: #e2e8f0;
+      z-index: 2;
+      font-weight: 700;
     }
-    .th-code { display: block; font-size: 13px; font-weight: bold; color: #93c5fd; margin-bottom: 2px; }
-    .th-name { display: block; font-size: 11.5px; font-weight: normal; color: #f8fafc; }
-    tbody td:first-child {
-      position: sticky; left: 0; background: #f1f5f9; font-weight: bold; text-align: left;
-      padding-left: 10px; min-width: 185px; max-width: 205px; white-space: normal; z-index: 1;
+    tbody th {
+      position: sticky;
+      left: 0;
+      background: #f1f5f9;
+      z-index: 1;
+      text-align: left;
+      min-width: 190px;
+      font-weight: 600;
     }
-    thead th:first-child { left: 0; z-index: 3; text-align: left; padding-left: 10px; min-width: 185px; }
-    td.diag { background: #e2e8f0; color: #64748b; font-weight: bold; }
-    select.matrix-select { width: 54px; padding: 4px; border: 1px solid #94a3b8; border-radius: 4px; font-weight: bold; cursor: pointer; }
-    select.matrix-select.filled { background: #dcfce7; border-color: #16a34a; }
-    select.matrix-select.missing { background: #fee2e2; border-color: #dc2626; }
-    .actions { margin-top: 18px; display: flex; gap: 12px; align-items: center; }
-    button { padding: 11px 22px; font-size: 14px; font-weight: bold; border: none; border-radius: 6px; cursor: pointer; }
-    .btn-submit { background: #2563eb; color: #fff; }
-    .btn-submit:disabled { background: #93c5fd; cursor: not-allowed; }
-    .btn-check { background: #e2e8f0; color: #1e293b; }
-    #msg { font-weight: bold; font-size: 14px; }
+    thead th:first-child {
+      left: 0;
+      z-index: 3;
+    }
+    td.diagonal {
+      background: #e2e8f0;
+      color: #64748b;
+      font-weight: 700;
+    }
+    td select {
+      width: 100%;
+      padding: 4px;
+      font-size: 0.84rem;
+    }
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      margin-top: 18px;
+    }
+    button {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: 7px;
+      padding: 11px 22px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button:hover { background: var(--primary-hover); }
+    button:disabled { opacity: 0.6; cursor: not-allowed; }
+    button.secondary {
+      background: #475569;
+    }
+    button.secondary:hover {
+      background: #334155;
+    }
+    #statusMsg {
+      font-weight: 600;
+      font-size: 0.95rem;
+    }
   </style>
 </head>
 <body>
-<div class="container">
-  <h2>Fuzzy DEMATEL Pairwise Influence Evaluation (14 Criteria)</h2>
-  <p style="font-size:13.5px; color:#475569;">
-    Evaluate how much each <b>Row Criterion (Driver)</b> directly influences each <b>Column Criterion (Target)</b>. Diagonal cells are fixed at 0.
-  </p>
-
-  <div class="meta-grid">
-    <div>
-      <label>Full Name *</label>
-      <input type="text" id="expName" placeholder="e.g., Dr. A. Sharma">
+  <div class="container">
+    <div class="card">
+      <h1>Fuzzy DEMATEL Expert Survey</h1>
+      <p class="subtitle">
+        Pairwise Direct-Influence Evaluation for Ambient Energy-Harvesting Technology Adoption
+      </p>
+      <div class="scale-legend">
+        <span class="scale-badge"><strong>0</strong> = No Influence</span>
+        <span class="scale-badge"><strong>1</strong> = Very Low Influence</span>
+        <span class="scale-badge"><strong>2</strong> = Low Influence</span>
+        <span class="scale-badge"><strong>3</strong> = High Influence</span>
+        <span class="scale-badge"><strong>4</strong> = Very High Influence</span>
+      </div>
     </div>
-    <div>
-      <label>Profession *</label>
-      <select id="expProfession" class="demo-select">
-        <option value="">-- Select Profession --</option>
-        <option value="Student">Student</option>
-        <option value="Academic / Professor / Researcher">Academic / Professor / Researcher</option>
-        <option value="Industry Engineer / Technical Specialist">Industry Engineer / Technical Specialist</option>
-        <option value="R&D Scientist / Product Developer">R&D Scientist / Product Developer</option>
-        <option value="Policy Maker / Regulatory Analyst">Policy Maker / Regulatory Analyst</option>
-        <option value="Project Manager / Executive / Consultant">Project Manager / Executive / Consultant</option>
-        <option value="Supply Chain / Operations Manager">Supply Chain / Operations Manager</option>
-        <option value="Other">Other</option>
-      </select>
-    </div>
-    <div>
-      <label>Area of Expertise *</label>
-      <select id="expExpertise" class="demo-select">
-        <option value="">-- Select Area of Expertise --</option>
-        <option value="Energy Harvesting & Renewable Technologies">Energy Harvesting & Renewable Technologies</option>
-        <option value="Power Electronics, Storage & Grid Infrastructure">Power Electronics, Storage & Grid Infrastructure</option>
-        <option value="Materials Science & Manufacturing">Materials Science & Manufacturing</option>
-        <option value="Supply Chain & Industrial Operations">Supply Chain & Industrial Operations</option>
-        <option value="Energy Policy, Standards & Regulation">Energy Policy, Standards & Regulation</option>
-        <option value="Sustainability & Environmental Assessment">Sustainability & Environmental Assessment</option>
-        <option value="Economics, Finance & Technology Adoption">Economics, Finance & Technology Adoption</option>
-        <option value="Decision Sciences / Operations Research / AI">Decision Sciences / Operations Research / AI</option>
-        <option value="Other">Other</option>
-      </select>
-    </div>
-    <div>
-      <label>Age (Range) *</label>
-      <select id="expAge" class="demo-select">
-        <option value="">-- Select Age Range --</option>
-        <option value="20-25">20–25 years</option>
-        <option value="25-30">25–30 years</option>
-        <option value="30-35">30–35 years</option>
-        <option value="35-40">35–40 years</option>
-        <option value="40-45">40–45 years</option>
-        <option value="45-50">45–50 years</option>
-        <option value="50-55">50–55 years</option>
-        <option value="55-60">55–60 years</option>
-        <option value="60+">60 years and above</option>
-      </select>
-    </div>
+
+    <form id="dematelForm">
+      <!-- Respondent Profile (No Name or Timestamp) -->
+      <div class="card">
+        <h2>1. Respondent Profile</h2>
+        <div class="grid-3">
+          <div>
+            <div class="form-group">
+              <label for="profession">Profession *</label>
+              <select id="profession" name="profession" required onchange="toggleOtherInput('profession', 'professionOtherGroup', 'professionOther')">
+                <option value="">-- Select Profession --</option>
+                <option value="Academic / Researcher">Academic / Researcher</option>
+                <option value="Industry Engineer / Practitioner">Industry Engineer / Practitioner</option>
+                <option value="Policy Maker / Regulatory Analyst">Policy Maker / Regulatory Analyst</option>
+                <option value="Consultant">Consultant</option>
+                <option value="Business / Management">Business / Management</option>
+                <option value="Postgraduate / Doctoral Student">Postgraduate / Doctoral Student</option>
+                <option value="Other">Other (Please specify)</option>
+              </select>
+            </div>
+            <div class="form-group" id="professionOtherGroup" style="display: none; margin-top: 10px;">
+              <label for="professionOther">Specify Profession *</label>
+              <input type="text" id="professionOther" name="professionOther" placeholder="Enter your profession" />
+            </div>
+          </div>
+
+          <div>
+            <div class="form-group">
+              <label for="areaOfExpertise">Area of Expertise *</label>
+              <select id="areaOfExpertise" name="areaOfExpertise" required onchange="toggleOtherInput('areaOfExpertise', 'expertiseOtherGroup', 'expertiseOther')">
+                <option value="">-- Select Area of Expertise --</option>
+                <option value="Energy Harvesting & Renewables">Energy Harvesting & Renewables</option>
+                <option value="Material Science & Manufacturing">Material Science & Manufacturing</option>
+                <option value="Electrical & Power Electronics">Electrical & Power Electronics</option>
+                <option value="Operations Research & Decision Sciences">Operations Research & Decision Sciences</option>
+                <option value="Supply Chain & Industrial Operations">Supply Chain & Industrial Operations</option>
+                <option value="Economics, Finance & Technology Adoption">Economics, Finance & Technology Adoption</option>
+                <option value="Energy Policy & Standards">Energy Policy & Standards</option>
+                <option value="Sustainability & Environmental Impact">Sustainability & Environmental Impact</option>
+                <option value="Other">Other (Please specify)</option>
+              </select>
+            </div>
+            <div class="form-group" id="expertiseOtherGroup" style="display: none; margin-top: 10px;">
+              <label for="expertiseOther">Specify Area of Expertise *</label>
+              <input type="text" id="expertiseOther" name="expertiseOther" placeholder="Enter your area of expertise" />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="ageRange">Age Range *</label>
+            <select id="ageRange" name="ageRange" required>
+              <option value="">-- Select Age Range --</option>
+              <option value="18-25">18–25</option>
+              <option value="26-35">26–35</option>
+              <option value="36-45">36–45</option>
+              <option value="46-55">46–55</option>
+              <option value="56+">56+</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <!-- 14x14 Pairwise Matrix -->
+      <div class="card">
+        <h2>2. Pairwise Direct-Influence Matrix (Row Criterion &rarr; Column Criterion)</h2>
+        <p class="subtitle" style="margin-bottom: 14px;">
+          Evaluate how much the <strong>row criterion</strong> directly influences the <strong>column criterion</strong> (0 to 4).
+        </p>
+
+        <div class="matrix-wrapper">
+          <table id="matrixTable"></table>
+        </div>
+
+        <div class="actions">
+          <button type="submit" id="submitBtn">Submit Survey</button>
+          <button type="button" class="secondary" onclick="fillEmptyWithZero()">Set Unfilled Cells to 0</button>
+          <span id="statusMsg"></span>
+        </div>
+      </div>
+    </form>
   </div>
 
-  <div class="scale-bar">
-    <b>Influence Scale:</b>
-    <span class="scale-pill"><b>0</b> = No influence</span>
-    <span class="scale-pill"><b>1</b> = Very low influence</span>
-    <span class="scale-pill"><b>2</b> = Low influence</span>
-    <span class="scale-pill"><b>3</b> = High influence</span>
-    <span class="scale-pill"><b>4</b> = Very high influence</span>
-  </div>
+  <script>
+    // PASTE YOUR GOOGLE APPS SCRIPT WEB APP URL BELOW:
+    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycby4g6eDVWqFj04gKy2IGFgt4iyIF1HWLksHlDGp792aT-dUJwKbKipBJZxtfjFBzHrs/exec";
 
-  <div class="defs-box" id="defsBox"></div>
+    const CRITERIA = [
+      { code: "T1", name: "Energy Availability" },
+      { code: "T3", name: "Real-World Readiness" },
+      { code: "I1", name: "Energy Storage" },
+      { code: "I2", name: "Power Management" },
+      { code: "I3", name: "Compatibility" },
+      { code: "E3", name: "Access to Funding" },
+      { code: "C1", name: "Getting Materials" },
+      { code: "P1", name: "Clear Rules" },
+      { code: "P3", name: "Global Standards" },
+      { code: "S1", name: "Safe Materials" },
+      { code: "S2", name: "Overall Footprint" },
+      { code: "O1", name: "Boss's Support" },
+      { code: "O2", name: "Skilled Workers" },
+      { code: "O3", name: "User Trust" }
+    ];
 
-  <div class="status-bar">
-    <span id="progressText">Completed: 0 / 182 cells</span>
-    <span style="font-size:12px; color:#64748b;">Scroll horizontally or vertically; row and column headers remain pinned</span>
-  </div>
+    function toggleOtherInput(selectId, groupId, inputId) {
+      const selectEl = document.getElementById(selectId);
+      const groupEl = document.getElementById(groupId);
+      const inputEl = document.getElementById(inputId);
 
-  <div class="table-wrap">
-    <table id="matrixTable"></table>
-  </div>
-
-  <div class="actions">
-    <button type="button" class="btn-check" onclick="highlightMissing()">Highlight Empty Cells</button>
-    <button type="button" class="btn-submit" id="submitBtn" onclick="handleSubmit()">Submit Evaluation</button>
-    <span id="msg"></span>
-  </div>
-</div>
-
-<script>
-  const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycby4g6eDVWqFj04gKy2IGFgt4iyIF1HWLksHlDGp792aT-dUJwKbKipBJZxtfjFBzHrs/exec';
-
-  const CRITERIA = [
-    { code: 'T1', name: 'Energy Availability', def: 'Consistency and density of ambient energy sources at deployment site.' },
-    { code: 'T3', name: 'Real-World Readiness', def: 'Field reliability, durability, and technology readiness outside labs.' },
-    { code: 'I1', name: 'Energy Storage', def: 'Capability of batteries/supercapacitors to buffer harvested energy.' },
-    { code: 'I2', name: 'Power Management', def: 'Efficiency of power conditioning, voltage regulation, and conversion.' },
-    { code: 'I3', name: 'Compatibility', def: 'Ease of integrating harvesting modules with existing sensors or devices.' },
-    { code: 'E3', name: 'Access to Funding', def: 'Availability of grants, venture capital, subsidies, or financing.' },
-    { code: 'C1', name: 'Getting Materials', def: 'Reliable procurement of active piezoelectric/thermoelectric/PV materials.' },
-    { code: 'P1', name: 'Clear Rules', def: 'Explicit regulatory frameworks, safety codes, and deployment approvals.' },
-    { code: 'P3', name: 'Global Standards', def: 'Harmonized technical protocols and interoperability benchmarks.' },
-    { code: 'S1', name: 'Safe Materials', def: 'Non-toxic, lead-free, and environmentally benign components.' },
-    { code: 'S2', name: 'Overall Footprint', def: 'Net lifecycle carbon and resource impact of manufacturing and use.' },
-    { code: 'O1', name: "Boss's Support", def: 'Top-management commitment and strategic sponsorship for adoption.' },
-    { code: 'O2', name: 'Skilled Workers', def: 'Availability of engineers and technicians trained in energy harvesting.' },
-    { code: 'O3', name: 'User Trust', def: 'End-user confidence in system reliability, safety, and operation.' }
-  ];
-
-  const defsBox = document.getElementById('defsBox');
-  CRITERIA.forEach(c => {
-    defsBox.innerHTML += `<div><b>${c.code} (${c.name}):</b> ${c.def}</div>`;
-  });
-
-  const table = document.getElementById('matrixTable');
-  let headerHtml = '<thead><tr><th>Driver (Row) \\ Target (Col)</th>';
-  CRITERIA.forEach(c => {
-    headerHtml += `<th title="${c.def}"><span class="th-code">${c.code}</span><span class="th-name">${c.name}</span></th>`;
-  });
-  headerHtml += '</tr></thead><tbody>';
-
-  CRITERIA.forEach((rowC, i) => {
-    headerHtml += `<tr><td title="${rowC.def}">${rowC.code} – ${rowC.name}</td>`;
-    CRITERIA.forEach((colC, j) => {
-      if (i === j) {
-        headerHtml += '<td class="diag">0</td>';
+      if (selectEl.value === "Other") {
+        groupEl.style.display = "block";
+        inputEl.required = true;
+        inputEl.focus();
       } else {
-        headerHtml += `<td>
-          <select id="cell_${i}_${j}" class="matrix-select" onchange="onCellChange(this)" title="${rowC.code} (${rowC.name}) → ${colC.code} (${colC.name})">
-            <option value="">-</option>
-            <option value="0">0</option>
-            <option value="1">1</option>
-            <option value="2">2</option>
-            <option value="3">3</option>
-            <option value="4">4</option>
-          </select>
-        </td>`;
+        groupEl.style.display = "none";
+        inputEl.required = false;
+        inputEl.value = "";
       }
-    });
-    headerHtml += '</tr>';
-  });
-  headerHtml += '</tbody>';
-  table.innerHTML = headerHtml;
-
-  function onCellChange(el) {
-    el.classList.remove('missing');
-    el.classList.toggle('filled', el.value !== '');
-    updateProgress();
-  }
-
-  function updateProgress() {
-    const filled = document.querySelectorAll('select.matrix-select.filled').length;
-    document.getElementById('progressText').textContent = `Completed: ${filled} / 182 cells`;
-  }
-
-  function highlightMissing() {
-    let firstMissing = null;
-    let count = 0;
-    document.querySelectorAll('select.matrix-select').forEach(sel => {
-      if (sel.value === '') {
-        sel.classList.add('missing');
-        if (!firstMissing) firstMissing = sel;
-        count++;
-      }
-    });
-    const msg = document.getElementById('msg');
-    if (count > 0) {
-      msg.style.color = '#dc2626';
-      msg.textContent = `${count} cell(s) highlighted in red still need a rating.`;
-      firstMissing.scrollIntoView({ behavior: 'smooth', block: 'center' });
-    } else {
-      msg.style.color = '#16a34a';
-      msg.textContent = 'All 182 cells are complete!';
-    }
-  }
-
-  async function handleSubmit() {
-    const name = document.getElementById('expName').value.trim();
-    const profession = document.getElementById('expProfession').value;
-    const expertise = document.getElementById('expExpertise').value;
-    const age = document.getElementById('expAge').value;
-    const msg = document.getElementById('msg');
-
-    if (!name || !profession || !expertise || !age) {
-      msg.style.color = '#dc2626';
-      msg.textContent = 'Please complete all four demographic fields (Name, Profession, Area of Expertise, and Age Range).';
-      document.getElementById('expName').scrollIntoView({ behavior: 'smooth', block: 'center' });
-      return;
     }
 
-    const matrix = Array.from({ length: 14 }, () => Array(14).fill(0));
-    let missingCount = 0;
-    let firstMissing = null;
+    function buildMatrixTable() {
+      const table = document.getElementById("matrixTable");
+      const thead = document.createElement("thead");
+      const headRow = document.createElement("tr");
 
-    for (let i = 0; i < 14; i++) {
-      for (let j = 0; j < 14; j++) {
-        if (i !== j) {
-          const sel = document.getElementById(`cell_${i}_${j}`);
-          if (sel.value === '') {
-            sel.classList.add('missing');
-            if (!firstMissing) firstMissing = sel;
-            missingCount++;
+      const corner = document.createElement("th");
+      corner.textContent = "Row ↓ influences Col →";
+      headRow.appendChild(corner);
+
+      CRITERIA.forEach((c) => {
+        const th = document.createElement("th");
+        th.innerHTML = `${c.code}<br><span style="font-weight:400;font-size:0.75rem;">${c.name}</span>`;
+        headRow.appendChild(th);
+      });
+      thead.appendChild(headRow);
+      table.appendChild(thead);
+
+      const tbody = document.createElement("tbody");
+      CRITERIA.forEach((rowCrit, i) => {
+        const tr = document.createElement("tr");
+        const rowHeader = document.createElement("th");
+        rowHeader.textContent = `${rowCrit.code}: ${rowCrit.name}`;
+        tr.appendChild(rowHeader);
+
+        CRITERIA.forEach((colCrit, j) => {
+          const td = document.createElement("td");
+          if (i === j) {
+            td.className = "diagonal";
+            td.textContent = "0";
           } else {
-            matrix[i][j] = Number(sel.value);
+            const sel = document.createElement("select");
+            sel.id = `cell_${i}_${j}`;
+            sel.name = `cell_${i}_${j}`;
+            sel.required = true;
+            sel.setAttribute("aria-label", `${rowCrit.code} to ${colCrit.code}`);
+
+            const emptyOpt = document.createElement("option");
+            emptyOpt.value = "";
+            emptyOpt.textContent = "-";
+            sel.appendChild(emptyOpt);
+
+            for (let v = 0; v <= 4; v++) {
+              const opt = document.createElement("option");
+              opt.value = String(v);
+              opt.textContent = String(v);
+              sel.appendChild(opt);
+            }
+            td.appendChild(sel);
+          }
+          tr.appendChild(td);
+        });
+        tbody.appendChild(tr);
+      });
+      table.appendChild(tbody);
+    }
+
+    function fillEmptyWithZero() {
+      for (let i = 0; i < CRITERIA.length; i++) {
+        for (let j = 0; j < CRITERIA.length; j++) {
+          if (i !== j) {
+            const sel = document.getElementById(`cell_${i}_${j}`);
+            if (sel && sel.value === "") {
+              sel.value = "0";
+              sel.dispatchEvent(new Event("change", { bubbles: true }));
+            }
           }
         }
       }
     }
 
-    if (missingCount > 0) {
-      msg.style.color = '#dc2626';
-      msg.textContent = `Cannot submit: ${missingCount} cell(s) are still blank.`;
-      firstMissing.scrollIntoView({ behavior: 'smooth', block: 'center' });
-      return;
-    }
+    document.getElementById("dematelForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const submitBtn = document.getElementById("submitBtn");
+      const statusMsg = document.getElementById("statusMsg");
 
-    const btn = document.getElementById('submitBtn');
-    btn.disabled = true;
-    msg.style.color = '#2563eb';
-    msg.textContent = 'Submitting evaluation...';
+      const professionSelect = document.getElementById("profession").value;
+      const professionOther = document.getElementById("professionOther").value.trim();
 
-    try {
-      const response = await fetch(SCRIPT_URL, {
-        method: 'POST',
-        body: JSON.stringify({ name, profession, expertise, age, matrix })
-      });
-      const res = await response.json();
+      const expertiseSelect = document.getElementById("areaOfExpertise").value;
+      const expertiseOther = document.getElementById("expertiseOther").value.trim();
 
-      if (res.success) {
-        msg.style.color = '#16a34a';
-        msg.textContent = `Submitted successfully! Recorded as Expert #${res.submissionId}. You may close this tab.`;
-      } else {
-        throw new Error(res.error || 'Submission failed.');
+      const matrix = {};
+      for (let i = 0; i < CRITERIA.length; i++) {
+        for (let j = 0; j < CRITERIA.length; j++) {
+          if (i !== j) {
+            const cell = document.getElementById(`cell_${i}_${j}`);
+            matrix[`cell_${i}_${j}`] = Number(cell.value);
+          }
+        }
       }
-    } catch (err) {
-      btn.disabled = false;
-      msg.style.color = '#dc2626';
-      msg.textContent = 'Submission error: ' + err.message;
-    }
-  }
-</script>
+
+      const payload = {
+        profession: professionSelect === "Other" ? professionOther : professionSelect,
+        professionOther: professionOther,
+        areaOfExpertise: expertiseSelect === "Other" ? expertiseOther : expertiseSelect,
+        expertiseOther: expertiseOther,
+        ageRange: document.getElementById("ageRange").value,
+        matrix: matrix
+      };
+
+      submitBtn.disabled = true;
+      statusMsg.style.color = "#1e3a8a";
+      statusMsg.textContent = "Submitting response...";
+
+      try {
+        await fetch(SCRIPT_URL, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify(payload)
+        });
+
+        statusMsg.style.color = "#15803d";
+        statusMsg.textContent = "Thank you! Your response has been recorded.";
+        e.target.reset();
+        document.getElementById("professionOtherGroup").style.display = "none";
+        document.getElementById("expertiseOtherGroup").style.display = "none";
+      } catch (err) {
+        statusMsg.style.color = "#b91c1c";
+        statusMsg.textContent = "Submission failed. Please check your connection and try again.";
+      } finally {
+        submitBtn.disabled = false;
+      }
+    });
+
+    buildMatrixTable();
+  </script>
 </body>
 </html>
